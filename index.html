@@ -137,6 +137,65 @@ img{height:auto}
 .tm-welcome .terms input{margin-top:3px;accent-color:#8B5CF6}
 .tm-welcome .go{margin-top:4px;width:100%;padding:12px 16px;border-radius:12px;border:none;color:#fff;font-weight:700;font-size:14px;background:linear-gradient(135deg,#8B5CF6,#8B5CF6cc);box-shadow:0 10px 30px -10px #8B5CF688;cursor:pointer}
 .tm-welcome .go[disabled]{opacity:.5;cursor:not-allowed}
+
+/* Correção responsiva — área de membros (mobile + desktop) */
+html,body{width:100%;max-width:100%;overflow-x:hidden}
+body{position:relative}
+#app,#app>div{width:100%;max-width:100%;min-width:0;overflow-x:clip}
+img,video,iframe,canvas,svg{max-width:100%}
+.tm-header{width:100%;min-width:0}
+.tm-brand{flex:1 1 auto;min-width:0}
+.tm-header>div{flex:0 0 auto;min-width:0}
+.tm-hero{width:100%;max-width:100%}
+.tm-content{grid-template-columns:minmax(0,1fr)}
+.tm-section{min-width:0;max-width:100%;width:100%}
+.tm-section-head{width:100%;min-width:0}
+.tm-section-head h2{min-width:0;overflow-wrap:anywhere}
+.tm-navs{margin-left:auto}
+.tm-track{width:100%;min-width:0;max-width:100%;scroll-padding-left:0;touch-action:pan-x pan-y}
+.tm-mod{min-width:0}
+.tm-lesson-wrap,.tm-lesson-main,.tm-rich{min-width:0;max-width:100%}
+.tm-rich table{display:block;max-width:100%;overflow-x:auto}
+.tm-rich pre{max-width:100%;overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+.tm-mats{grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr))}
+.tm-menu{width:min(260px,calc(100vw - 28px))!important;min-width:0!important;max-width:calc(100vw - 28px)!important}
+@media (max-width:767px){
+  .tm-header{padding:10px 12px;gap:8px}
+  .tm-brand{font-size:15px;gap:8px}
+  .tm-logo-fallback{width:26px;height:26px;flex:0 0 26px}
+  .tm-header>div{gap:7px!important}
+  .tm-profile-btn{padding:5px 7px;gap:0}
+  .tm-profile-btn span:last-child{display:none}
+  .tm-sm-btn{padding:7px 9px;white-space:nowrap}
+  .tm-hero{aspect-ratio:auto;min-height:160px;max-height:none}
+  .tm-hero-img{width:100%;height:auto;object-fit:contain}
+  .tm-content{padding:18px 14px 44px;gap:30px}
+  .tm-section-head{margin-bottom:12px}
+  .tm-section h2{font-size:20px}
+  .tm-nav{width:38px;height:38px;border-radius:10px}
+  .tm-track{gap:12px;padding:2px 2px 12px}
+  .tm-mod{flex:0 0 78%;max-width:78%}
+  .tm-mod-cover{width:100%}
+  .tm-mod-body{padding:12px 13px 14px}
+  .tm-mod-body .t{font-size:15px;overflow-wrap:anywhere}
+  .tm-auth-wrap{padding:14px}
+  .tm-card{padding:24px 20px;max-width:100%}
+  .tm-input{font-size:16px}
+  .tm-lesson-wrap{padding:16px 14px 84px}
+  .tm-actions{gap:8px}
+  .tm-actions>*{max-width:100%}
+  .tm-welcome{padding:22px 18px}
+  .tm-modal{padding:20px 16px}
+}
+@media (max-width:380px){
+  .tm-brand{font-size:14px}
+  .tm-mod{flex-basis:80%;max-width:80%}
+  .tm-content{padding-left:12px;padding-right:12px}
+}
+
+.tm-eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:34px;height:34px;border:0;border-radius:8px;background:transparent;color:inherit;opacity:.75;cursor:pointer;display:grid;place-items:center;font-size:17px}
+.tm-input-wrap.has-eye .tm-input{padding-right:48px}
+.tm-err{min-height:18px;font-weight:600}
 </style>
 </head>
 <body>
@@ -166,7 +225,7 @@ img{height:auto}
     error: ''
   };
   function read(k, fb){ try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch(e){ return fb; } }
-  function write(k, v){ localStorage.setItem(k, JSON.stringify(v)); }
+  function write(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
   function h(html){ var d = document.createElement('div'); d.innerHTML = html; return d; }
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
   // SHA-256 via WebCrypto (works in all modern browsers and file://)
@@ -313,12 +372,16 @@ img{height:auto}
 
   function renderLoginForm(host, instructions){
     host.innerHTML = '';
-    var f = document.createElement('form'); f.className = 'tm-grid';
+    var f = document.createElement('form'); f.className = 'tm-grid'; f.noValidate = true;
     var title = document.createElement('div'); title.style.cssText='font-size:20px;font-weight:700'; title.textContent='Acessar';
     var hint = document.createElement('div'); hint.style.cssText='font-size:13px;opacity:.8;line-height:1.5'; hint.textContent = instructions;
-    var name = fld(icons.user, { required:'true', placeholder:'Nome completo' });
-    var email = fld(icons.mail, { type:'email', required:'true', placeholder:'E-mail' });
-    var pwd = fld(icons.lock, { type:'password', required:'true', placeholder:'Senha de acesso' });
+    var name = fld(icons.user, { required:'true', placeholder:'Nome completo', autocomplete:'name' });
+    var email = fld(icons.mail, { type:'email', required:'true', placeholder:'E-mail', autocomplete:'email' });
+    var pwd = fld(icons.lock, { type:'password', required:'true', placeholder:'Senha de acesso', autocomplete:'current-password' });
+    pwd.wrap.classList.add('has-eye');
+    var eye = document.createElement('button'); eye.type='button'; eye.className='tm-eye'; eye.textContent='👁'; eye.setAttribute('aria-label','Mostrar senha');
+    eye.addEventListener('click', function(){ var show = pwd.input.type === 'password'; pwd.input.type = show ? 'text' : 'password'; eye.textContent = show ? '🙈' : '👁'; eye.setAttribute('aria-label', show ? 'Ocultar senha' : 'Mostrar senha'); pwd.input.focus(); });
+    pwd.wrap.appendChild(eye);
     var err = document.createElement('div'); err.className = 'tm-err';
     if (state.error) err.textContent = state.error;
     var btn = document.createElement('button'); btn.className='tm-primary'; btn.type='submit'; btn.textContent='Entrar';
@@ -328,14 +391,18 @@ img{height:auto}
     f.addEventListener('submit', function(e){
       e.preventDefault();
       state.error = '';
+      function fail(msg, field){ state.error = msg; err.textContent = msg; toast(msg, 'error'); if(field){ field.focus(); field.scrollIntoView({block:'center', behavior:'smooth'}); } }
+      if (!name.input.value.trim()) { fail('Digite seu nome completo para entrar.', name.input); return; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.input.value.trim())) { fail('Digite um e-mail válido para entrar.', email.input); return; }
+      if (!pwd.input.value.trim()) { fail('Digite a senha de acesso.', pwd.input); return; }
       var expected = (area.accessPassword || '').trim();
       if (!expected) {
         state.error = 'A senha de acesso ainda não foi configurada pelo administrador.';
-        toast('Senha de acesso não configurada.', 'error'); render(); return;
+        err.textContent = state.error; toast('Senha de acesso não configurada.', 'error'); return;
       }
       if (pwd.input.value.trim() !== expected) {
         state.error = 'Senha de acesso incorreta. Confira a senha enviada junto com sua compra.';
-        toast('Senha de acesso incorreta.', 'error'); render(); return;
+        err.textContent = state.error; toast('Senha de acesso incorreta.', 'error'); pwd.input.focus(); pwd.input.select(); return;
       }
       var u = { id: Math.random().toString(36).slice(2), name: name.input.value.trim(), email: email.input.value.trim(), createdAt: Date.now() };
       state.session = u; write(SESS, u);
@@ -374,7 +441,7 @@ img{height:auto}
     prof.innerHTML = '<span class="tm-avatar">'+initial+'</span><span style="opacity:.9">Olá, '+firstName+'</span>';
 
     var out = document.createElement('button'); out.className='tm-sm-btn'; out.innerHTML = icons.out + ' Sair';
-    out.onclick = function(){ state.session=null; localStorage.removeItem(SESS); state.view='home'; render(); };
+    out.onclick = function(){ state.session=null; try{localStorage.removeItem(SESS);}catch(e){} state.view='home'; render(); };
 
     var menu = document.createElement('div'); menu.className='tm-menu'; menu.style.display='none'; menu.style.minWidth='260px';
     menu.innerHTML =
@@ -475,8 +542,8 @@ img{height:auto}
     var track = document.createElement('div'); track.className='tm-track';
     function step(dir){
       var card = track.querySelector('.tm-mod');
-      var s = card ? (card.offsetWidth + 16) : 320;
-      track.scrollBy({ left: dir * s * 2, behavior:'smooth' });
+      var gap = parseFloat(getComputedStyle(track).gap) || 16; var s = card ? (card.offsetWidth + gap) : 320;
+      track.scrollBy({ left: dir * s, behavior:'smooth' });
     }
     pL.onclick = function(){ step(-1); };
     pR.onclick = function(){ step(1); };
